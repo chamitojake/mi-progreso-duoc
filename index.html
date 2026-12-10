@@ -1,0 +1,957 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#112a55">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mi Progreso">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)} body{margin:0;font-size:14px;font-family:system-ui,sans-serif} img{max-width:100%} [hidden]{display:none!important}</style>
+</head><body>
+<title>Mi Progreso Duoc</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: cabecera de carrera, pestañas (Vista 360 / Calculadora), tarjetas sobre fondo tinta-papel */
+:root{
+  --bg:#f3f4f7; --surface:#ffffff; --surface-2:#eceef4; --line:#d9dce6;
+  --fg:#151a2b; --muted:#5d6478; --ink:#1f2f6b; --accent:#e0a21a; --accent-fg:#1b1606;
+  --ok:#1f8a5b; --ok-bg:#e1f3ea; --warn:#b7791f; --warn-bg:#fbf0d9; --bad:#c2362f; --bad-bg:#fbe4e2;
+  --info:#3a56c4; --info-bg:#e5eafb;
+  --navy:#112a55; --navy-2:#0b1d3d; --gold:#f2b740; --apr:#4fa83d; --ins:#b06fd8; --ins-2:#7d3aa8; --rep:#d2463c; --noi:#e9b949; --panel:#f2f3f6;
+  --f-display:"Bricolage Grotesque", "Inter", system-ui, sans-serif;
+  --f-body:"Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1220; --surface:#171b2d; --surface-2:#20253b; --line:#2d334d;
+  --fg:#e8eaf3; --muted:#9aa1ba; --ink:#9db0ff; --accent:#f1b93a; --accent-fg:#1b1606;
+  --ok:#4fc68e; --ok-bg:#16301f; --warn:#e9b35a; --warn-bg:#33280f; --bad:#f07a72; --bad-bg:#3a1a19;
+  --info:#93a8ff; --info-bg:#1d2547; --panel:#1c2136; --apr:#62c04f; --ins:#c58ae8; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1220; --surface:#171b2d; --surface-2:#20253b; --line:#2d334d;
+  --fg:#e8eaf3; --muted:#9aa1ba; --ink:#9db0ff; --accent:#f1b93a; --accent-fg:#1b1606;
+  --ok:#4fc68e; --ok-bg:#16301f; --warn:#e9b35a; --warn-bg:#33280f; --bad:#f07a72; --bad-bg:#3a1a19;
+  --info:#93a8ff; --info-bg:#1d2547; --panel:#1c2136; --apr:#62c04f; --ins:#c58ae8; color-scheme:dark}
+*{box-sizing:border-box} [hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+.wrap{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1,h2,h3{font-family:var(--f-display);margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:clamp(1.6rem,4vw,2.2rem);font-weight:800}
+h2{font-size:1.2rem;font-weight:600}
+h3{font-size:1rem;font-weight:600}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+.eyebrow{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+header.top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:flex-end}
+.save{font-size:.8rem;color:var(--muted);display:flex;align-items:center;gap:6px}
+.save i{width:8px;height:8px;border-radius:50%;background:var(--muted);display:inline-block}
+.save.ok i{background:var(--ok)} .save.busy i{background:var(--accent)} .save.err i{background:var(--bad)}
+.tabs{display:flex;gap:4px;background:var(--surface-2);padding:4px;border-radius:10px;width:fit-content;max-width:100%;flex-wrap:wrap}
+.tabs button{border:0;background:transparent;color:var(--muted);font:600 .9rem var(--f-body);padding:8px 16px;border-radius:7px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--surface);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px}
+.grid{display:grid;gap:16px}
+.g-hero{grid-template-columns:1.4fr 1fr}
+@media (max-width:760px){.g-hero{grid-template-columns:1fr}}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media (max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+.stat{background:var(--surface-2);border-radius:10px;padding:12px}
+.stat b{display:block;font-family:var(--f-display);font-size:1.7rem;line-height:1.1}
+.stat span{font-size:.8rem;color:var(--muted)}
+.bar{height:14px;border-radius:7px;background:var(--surface-2);display:flex;overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px;font-size:.82rem;color:var(--muted)}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.big{font-family:var(--f-display);font-size:3rem;font-weight:800;line-height:1}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:.75rem;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.c-ok{background:var(--ok-bg);color:var(--ok)} .c-warn{background:var(--warn-bg);color:var(--warn)}
+.c-bad{background:var(--bad-bg);color:var(--bad)} .c-info{background:var(--info-bg);color:var(--info)}
+.c-mute{background:var(--surface-2);color:var(--muted)}
+select.st{font-weight:600;border-width:1.5px}
+select.st-aprobado{background-color:var(--ok-bg);color:var(--ok);border-color:var(--ok)}
+select.st-inscrito{background-color:var(--warn-bg);color:var(--warn);border-color:var(--warn)}
+select.st-reprobado{background-color:var(--bad-bg);color:var(--bad);border-color:var(--bad)}
+select.st-pendiente{color:var(--muted)}
+select.st option{color:initial;background:initial;font-weight:400}
+.n-ok{color:var(--ok)} .n-warn{color:var(--warn)} .n-bad{color:var(--bad)}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);text-align:left;font-weight:600;padding:8px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr.click{cursor:pointer} tr.click:hover td{background:var(--surface-2)}
+td.r,th.r{text-align:right}
+.section-h{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+input,select{font:inherit;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 10px;min-width:0}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+input.grade{width:72px;text-align:center;font-variant-numeric:tabular-nums;font-weight:600}
+input.pct{width:64px;text-align:right;font-variant-numeric:tabular-nums}
+input.bad{border-color:var(--bad)}
+.btn{font:600 .85rem var(--f-body);border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:8px;padding:7px 12px;cursor:pointer}
+.btn.primary{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--muted)}
+.btn.danger{color:var(--bad)}
+.calc{display:grid;grid-template-columns:1.2fr 1fr;gap:16px}
+@media (max-width:820px){.calc{grid-template-columns:1fr}}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line)}
+.prow input.name{width:100%}
+.result{display:flex;flex-direction:column;gap:14px}
+.rbox{border-radius:12px;padding:16px;background:var(--surface-2)}
+.rbox.accent{background:var(--ink);color:var(--surface)}
+.rbox.accent .eyebrow{color:color-mix(in srgb,var(--surface) 75%,transparent)}
+.scale{position:relative;height:30px;margin-top:6px}
+.scale .track{position:absolute;left:0;right:0;top:12px;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--bad) 0 50%,var(--warn) 50% 66.6%,var(--ok) 66.6% 100%);opacity:.55}
+.scale .mark{position:absolute;top:4px;width:3px;height:22px;background:var(--fg);border-radius:2px;transform:translateX(-50%)}
+.scale .lbl{display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted);margin-top:2px}
+.formrow{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.formrow label{display:flex;flex-direction:column;gap:4px;font-size:.78rem;color:var(--muted);font-weight:600}
+.warnline{font-size:.82rem;color:var(--warn)}
+.note{font-size:.82rem;color:var(--muted)}
+.ramolist{display:flex;flex-direction:column;gap:6px}
+.pill-ex{font-size:.7rem;padding:1px 7px;border-radius:999px;background:var(--warn-bg);color:var(--warn);font-weight:600;margin-left:6px}
+
+/* Vista estilo portal */
+.hero{position:relative;overflow:hidden;background:var(--navy);color:#fff;border-radius:16px 16px 0 0;padding:28px 26px;display:flex;flex-wrap:wrap;gap:18px;justify-content:space-between;align-items:center}
+.hero::after{content:"";position:absolute;right:-20%;top:-60%;width:85%;height:220%;border-radius:50%;background:rgba(255,255,255,.12);pointer-events:none}
+.hero h1{position:relative;z-index:1;font-size:clamp(1.5rem,3.6vw,2.3rem);text-transform:uppercase;letter-spacing:.01em;color:#fff}
+.hero .facts{position:relative;z-index:1;text-align:right;display:flex;flex-direction:column;gap:6px;font-size:.98rem}
+.hero .facts b{font-weight:800}
+@media (max-width:620px){.hero .facts{text-align:left}}
+.tabs.portal{width:100%;background:var(--navy-2);border-radius:0 0 16px 16px;padding:0;gap:0;overflow:hidden}
+.tabs.portal button{flex:1 1 0;border-radius:0;color:#fff;padding:16px 10px;font-size:1rem;font-family:var(--f-display);border-left:1px solid rgba(255,255,255,.15)}
+.tabs.portal button:first-child{border-left:0}
+.tabs.portal button[aria-selected="true"]{background:var(--gold);color:#1b1606;box-shadow:none}
+.resumen{min-width:0;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--surface)}
+.resumen>.rh{background:var(--navy);color:#fff;padding:14px 22px;font-size:1.15rem;font-family:var(--f-display);font-weight:600}
+.rbody{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}
+@media (max-width:900px){.rbody{grid-template-columns:minmax(0,1fr)}}
+.rleft{padding:24px;display:flex;flex-direction:column;gap:22px;min-width:0}
+.rright{background:var(--panel);padding:24px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.info-l{display:flex;gap:8px;align-items:center;color:var(--fg)}
+.info-l i{display:inline-grid;place-items:center;width:20px;height:20px;border:1.5px solid currentColor;border-radius:50%;font-style:normal;font-size:.75rem;font-weight:700}
+.counts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media (max-width:620px){.counts{grid-template-columns:repeat(2,minmax(0,1fr))} .cnt{padding:12px 10px;gap:4px 8px} .cnt b{font-size:1.9rem} .cnt span{font-size:.82rem}}
+.cnt{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 6px rgba(17,42,85,.08);padding:12px 10px;display:grid;grid-template-columns:auto 1fr;gap:4px 8px;align-items:center}
+.cnt b{font-family:var(--f-display);font-size:2.1rem;line-height:1;font-weight:800;color:var(--navy);text-align:center}
+:root[data-theme="dark"] .cnt b{color:var(--fg)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .cnt b{color:var(--fg)}}
+.cnt span{font-size:.8rem;line-height:1.25;min-width:0}
+.cnt u{display:block;height:5px;border-radius:3px;background:var(--c);width:100%;grid-column:1}
+.pbar-wrap{position:relative;padding-top:30px;display:flex;align-items:center;gap:12px}
+.pbar{position:relative;flex:1;height:30px;border-radius:15px;background:#d8d8dc;overflow:visible}
+.pbar .fill{position:absolute;left:0;top:0;bottom:0;border-radius:15px;border:3px solid #3e5d94;background:linear-gradient(90deg,var(--ins-2),var(--ins));min-width:30px}
+.pbar .apr{position:absolute;left:3px;top:3px;bottom:3px;border-radius:12px;background:repeating-linear-gradient(135deg,var(--apr) 0 10px,#7cc36e 10px 20px)}
+.pbar .tag{position:absolute;top:-30px;transform:translateX(-50%);background:#7d7f87;color:#fff;font-size:.8rem;font-weight:700;padding:2px 8px;border-radius:6px;white-space:nowrap}
+.pbar .tag::after{content:"";position:absolute;left:50%;bottom:-5px;transform:translateX(-50%);border:5px solid transparent;border-top-color:#7d7f87;border-bottom:0}
+.check{width:26px;height:26px;border:2px solid var(--fg);border-radius:50%;display:grid;place-items:center;font-size:.8rem;flex:none}
+.plegend{display:flex;flex-wrap:wrap;gap:10px 28px;font-size:.92rem}
+.plegend span{display:flex;align-items:center;gap:10px}
+.plegend span::before{content:"";width:18px;height:18px;border-radius:50%;background:var(--c);flex:none}
+.rright h3{text-align:center;font-size:1.25rem;color:var(--navy)}
+:root[data-theme="dark"] .rright h3{color:var(--fg)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .rright h3{color:var(--fg)}}
+.donutrow{display:grid;grid-template-columns:minmax(150px,1fr) minmax(0,1.5fr);gap:16px;align-items:start}
+@media (max-width:460px){.donutrow{grid-template-columns:1fr}}
+.donut{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.donut svg{width:100%;max-width:190px;height:auto}
+.donut p{margin:0;font-size:.9rem;line-height:1.45}
+.dg{color:var(--apr);font-weight:700} .dp{color:var(--ins-2);font-weight:700}
+:root[data-theme="dark"] .dp{color:var(--ins)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .dp{color:var(--ins)}}
+.ccard{background:var(--surface);border-radius:14px;box-shadow:0 2px 8px rgba(17,42,85,.1);overflow:hidden}
+.ccard .top{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;padding:12px 14px;border-bottom:6px solid var(--c)}
+.ccard .pct{font-family:var(--f-display);font-weight:800;font-size:1.6rem;padding-right:12px;border-right:2px solid var(--fg)}
+.ccard .pct small{font-size:.7rem}
+.ccard .lbl{font-size:1.05rem;line-height:1.2} .ccard .lbl small{display:block;font-size:.75rem;color:var(--muted)}
+.ccard .row{display:grid;grid-template-columns:1fr 1.2fr;gap:8px;padding:10px 14px;border-top:1px solid var(--line);align-items:center}
+.ccard .row small{display:block;font-size:.75rem;color:var(--muted)}
+.ccard .row b{font-weight:500;font-size:1.05rem}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,480px),1fr));gap:16px}
+.pcard{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.pcard .ph{background:var(--navy);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.pcard .ph h3{color:#fff;font-size:1rem}
+.pcard .ph small{opacity:.75;font-size:.75rem}
+.pcard .pb{padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.wrow{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:.85rem;color:var(--muted)}
+.wrow label{display:flex;align-items:center;gap:6px;font-weight:600}
+.ev{display:grid;grid-template-columns:minmax(0,1fr) 64px 72px 32px;gap:6px;align-items:center}
+.ev.h{font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
+.ev input.name{width:100%}
+.ev.ex{border-top:1px dashed var(--line);padding-top:10px;margin-top:2px}
+.ev.ex span{font-weight:600}
+.pres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--panel);border-top:1px solid var(--line)}
+.pres div{padding:12px 10px;text-align:center;border-left:1px solid var(--line)}
+.pres div:first-child{border-left:0}
+.pres b{display:block;font-family:var(--f-display);font-size:1.6rem;font-weight:800;line-height:1.1}
+.pres span{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.pmsg{font-size:.8rem;color:var(--muted);padding:8px 16px 12px;background:var(--panel)}
+.simrow td{background:var(--panel);padding:0}
+tr.click.simrow:hover td{background:var(--panel)}
+.simbtn{padding:5px 10px;font-size:.8rem;white-space:nowrap}
+.sim{padding:16px;display:flex;flex-direction:column;gap:14px;position:sticky;left:0;max-width:calc(100vw - 2*max(16px,env(safe-area-inset-left,0px)) - 40px)}
+@media (max-width:560px){.simres{grid-template-columns:minmax(0,1fr)} .simres>div{flex-direction:row;align-items:baseline;gap:10px;flex-wrap:wrap}}
+.simgrp{display:flex;flex-direction:column;gap:6px}
+.simfills{display:flex;flex-wrap:wrap;gap:10px 18px}
+.simfills label{display:flex;align-items:center;gap:8px;font-size:.85rem}
+.simex{display:flex;align-items:center;gap:12px;max-width:520px}
+.simex input[type=range]{flex:1;min-width:0;accent-color:var(--ins-2)}
+.simres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:640px}
+.simres>div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column}
+.simres span{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.simres b{font-family:var(--f-display);font-size:1.6rem;font-weight:800;line-height:1.15}
+.simres small{font-size:.75rem;color:var(--muted)}
+.simres .fin{border:2px solid var(--navy)}
+.simchips{display:flex;flex-wrap:wrap;gap:6px}
+.simchip{font-size:.8rem;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px 10px;color:var(--fg)}
+.simchip b{font-weight:800}
+.simchip.n-ok b{color:var(--ok)} .simchip.n-warn b{color:var(--warn)} .simchip.n-bad b{color:var(--bad)}
+.simchip.n-ok,.simchip.n-warn,.simchip.n-bad{color:var(--fg)}
+@media (prefers-reduced-motion:no-preference){.bar i{transition:width .4s ease}}
+</style>
+
+<div class="wrap">
+  <div class="save" id="saveState" aria-live="polite" style="justify-content:flex-end"><i></i><span>Cargando…</span></div>
+  <div id="fbTop" class="card" hidden style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between">
+    <div style="min-width:0;flex:1 1 240px"><b>Inicia sesión para ver tus notas en el teléfono y en el computador.</b> <span class="note" style="color:inherit">Solo tú puedes verlas.</span><p class="note" id="fbMsg" aria-live="polite" style="margin:6px 0 0"></p></div>
+    <button class="btn primary" id="fbGoogle">Entrar con Google</button>
+  </div>
+  <div id="localBanner" class="card" hidden style="border-color:var(--warn);background:var(--warn-bg);display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between">
+    <div style="min-width:0;flex:1 1 260px"><b>Tus datos se guardan solo en este dispositivo.</b> <span class="note" style="color:inherit">Activa la sincronización con GitHub para ver lo mismo en el Mac y el iPhone.</span></div>
+    <button class="btn primary" id="goSync">Activar sincronización</button>
+  </div>
+  <div>
+    <header class="hero">
+      <h1 id="hdrCarrera">Técnico en Administración</h1>
+      <div class="facts">
+        <div>Modalidad: <b id="hdrMod">PRESENCIAL</b></div>
+        <div>Total de créditos Duoc: <b class="num" id="hdrTot">218</b></div>
+        <div>Total de créditos obligatorios: <b class="num" id="hdrObl">204</b></div>
+        <div>Total de créditos optativos: <b class="num" id="hdrOpt">14</b></div>
+      </div>
+    </header>
+    <div class="tabs portal" role="tablist">
+      <button role="tab" id="tab-360" aria-selected="true" data-tab="v360">Mi progreso académico</button>
+      <button role="tab" id="tab-calc" aria-selected="false" data-tab="calc">Plan de notas</button>
+    </div>
+  </div>
+
+  <!-- VISTA 360 -->
+  <section id="v360" class="grid" style="gap:16px;grid-template-columns:minmax(0,1fr)">
+    <div class="resumen">
+      <div class="rh">Resumen de mi progreso</div>
+      <div class="rbody">
+        <div class="rleft">
+          <div class="info-l"><i>i</i><span>Estado de mis asignaturas, excepto las optativas:</span></div>
+          <div class="counts">
+            <div class="cnt" style="--c:var(--apr)"><b class="num" id="stAprob">0</b><span>Asignaturas aprobadas</span><u></u></div>
+            <div class="cnt" style="--c:var(--ins)"><b class="num" id="stInsc">0</b><span>Asignaturas inscritas</span><u></u></div>
+            <div class="cnt" style="--c:var(--rep)"><b class="num" id="stRepr">0</b><span>Asignaturas reprobadas</span><u></u></div>
+            <div class="cnt" style="--c:var(--noi)"><b class="num" id="stPend">0</b><span>Asignaturas no inscritas</span><u></u></div>
+          </div>
+          <div class="pbar-wrap">
+            <div class="pbar" id="pbar"><div class="fill" id="pFill"><div class="apr" id="pApr"></div></div><div class="tag num" id="pTag">0%</div></div>
+            <div class="check" aria-hidden="true">✓</div>
+          </div>
+          <div class="plegend">
+            <span style="--c:var(--apr)">Asignaturas aprobadas a la fecha</span>
+            <span style="--c:var(--ins)">Asignaturas inscritas a la fecha</span>
+          </div>
+          <div class="stats" style="grid-template-columns:1fr 1fr">
+            <div class="stat"><b class="num" id="stPromAprob">–</b><span>Promedio ramos aprobados</span></div>
+            <div class="stat"><b class="num" id="stPromPres">–</b><span>Promedio presentación (cursando)</span></div>
+          </div>
+        </div>
+        <div class="rright">
+          <h3>Avance por créditos</h3>
+          <div class="donutrow">
+            <div class="donut">
+              <svg viewBox="0 0 120 120" role="img" aria-label="Avance por créditos" id="donut"></svg>
+              <p><span class="dg num" id="dA">0 créditos aprobados</span><br><span class="dp num" id="dI">+0 créditos inscritos =</span><br><b class="num" id="dT">0%</b> de avance total de tu carrera</p>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:14px;min-width:0">
+              <div class="ccard" style="--c:var(--apr)">
+                <div class="top"><div class="pct num" id="cAp">0<small>%</small></div><div class="lbl">Créditos aprobados<small class="num" id="cApN">0 créditos</small></div></div>
+                <div class="row"><div><small>Llevas</small><b class="num" id="cPlan">0 de 204</b></div><div>Créditos del plan</div></div>
+                <div class="row"><div><small>Llevas</small><b class="num" id="cOpt">0 de 14</b></div><div>Créditos optativos</div></div>
+              </div>
+              <div class="ccard" style="--c:var(--ins)">
+                <div class="top"><div class="pct num" id="cIn">0<small>%</small></div><div class="lbl">Créditos inscritos<small class="num" id="cInN">0 créditos</small></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="section-h"><h2>Semestre en curso</h2><span class="note">Toca un ramo para ver su plan de notas</span></div>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Ramo</th><th class="r">Parciales</th><th class="r">Presentación</th><th class="r" title="Nota de presentación × % de parciales: los puntos que ya llevas para la nota final">Aporte a la nota final</th><th class="r">Necesitas en examen</th><th>Estado</th><th class="r">Calculadora</th></tr></thead>
+        <tbody id="tbInsc"></tbody>
+      </table></div>
+    </div>
+    <div class="card">
+      <div class="section-h"><h2>Historial y pendientes</h2></div>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Periodo</th><th>Ramo</th><th class="r">Créditos</th><th class="r">Nota final</th><th>Estado</th></tr></thead>
+        <tbody id="tbOtros"></tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <!-- PLAN DE NOTAS -->
+  <section id="calc" hidden class="grid" style="gap:16px;grid-template-columns:minmax(0,1fr)">
+    <div class="card">
+      <div class="section-h" style="margin-bottom:4px"><h2>Plan de notas del semestre</h2>
+        <button class="btn" id="applyAll">Aplicar 60/40 y 35/35/30 a todos</button></div>
+      <p class="note" style="margin:0">Cada ramo tiene su propio plan: cambia el % de parciales y examen transversal, el % de cada evaluación y agrega o quita evaluaciones según lo que te dieron en clases. Las notas se escriben como 5,5 · 5.5 · 55.</p>
+    </div>
+    <div class="pgrid" id="planList"></div>
+  </section>
+
+  <!-- EDITAR RAMOS -->
+  <section id="ramos" hidden class="grid" style="grid-template-columns:minmax(0,1fr)">
+    <div class="card">
+      <div class="section-h"><h2>Datos de la carrera</h2></div>
+      <div class="formrow">
+        <label for="cfCarrera">Carrera <input id="cfCarrera" style="width:240px"></label>
+        <label for="cfTotal">Créditos totales <input id="cfTotal" class="pct" inputmode="numeric"></label>
+        <label for="cfWP">% parciales por defecto <input id="cfWP" class="pct" inputmode="decimal"></label>
+        <label for="cfWE">% examen por defecto <input id="cfWE" class="pct" inputmode="decimal"></label>
+      </div>
+    </div>
+    <div class="card">
+      <div class="section-h"><h2>Malla completa</h2><button class="btn primary" id="addRamo">+ Agregar ramo</button></div><p class="note" style="margin:0 0 10px">Cambia el estado a “Cursando” para que un ramo aparezca arriba en el plan de notas.</p>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Nombre</th><th>Estado</th><th class="r">Créditos</th><th class="r">Nota final</th><th></th></tr></thead>
+        <tbody id="tbEdit"></tbody>
+      </table></div>
+      <p class="note" style="margin:10px 0 0">Malla tomada de tu Progreso Académico (3-dic-2026). Los créditos por ramo son estimados: el portal solo muestra totales (50 aprobados, 50 inscritos, 204 del plan). La nota final solo se usa para ramos aprobados o reprobados.</p>
+    </div>
+    <div class="card" id="fbCard" hidden>
+      <div class="section-h"><h2>Mi cuenta</h2></div>
+      <p class="note" style="margin:0 0 10px">Sesión iniciada como <b id="fbWho"></b>. Tus notas se guardan en tu cuenta y se ven iguales en todos tus dispositivos.</p>
+      <div class="formrow"><button class="btn ghost danger" id="fbOutBtn">Cerrar sesión</button></div>
+    </div>
+    <div class="card" id="syncCard" hidden>
+      <div class="section-h"><h2>Sincronizar con GitHub</h2><span class="save" id="syncState"><i></i><span>Desactivada</span></span></div>
+      <div id="syncOff">
+        <p class="note" style="margin:0 0 10px">Tus notas se guardan en el repositorio privado <b>chamitojake/mi-progreso-datos</b>, así el Mac y el iPhone muestran lo mismo. Pega aquí tu código de acceso de GitHub (se hace una vez en cada dispositivo y queda guardado solo en ese dispositivo).</p>
+        <form class="formrow" id="ghForm" action="#" autocomplete="on">
+          <input type="text" name="username" autocomplete="username" value="mi-progreso-github" readonly tabindex="-1" aria-hidden="true" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">
+          <label for="ghToken" style="flex:1 1 240px">Código de acceso (token)
+            <input id="ghToken" name="password" type="password" autocomplete="current-password" spellcheck="false" placeholder="github_pat_…" style="width:100%"></label>
+          <button type="submit" class="btn primary" id="ghConnect">Conectar</button>
+        </form>
+        <p class="note" style="margin:8px 0 0">Si el iPhone o el Mac te ofrece <b>guardar la contraseña</b>, acepta: la próxima vez se rellena sola con Face ID o Touch ID.</p>
+        <p class="note" id="ghMsg" aria-live="polite" style="margin:8px 0 0"></p>
+      </div>
+      <div id="syncOn" hidden>
+        <p class="note" style="margin:0 0 10px">Conectado a <b>chamitojake/mi-progreso-datos</b>. Cada cambio se sube solo y al abrir la app se baja lo más reciente. <span id="syncLast"></span></p>
+        <div class="formrow"><button class="btn" id="ghPull">Actualizar ahora</button><button class="btn" id="ghCopy">Copiar código para otro dispositivo</button><button class="btn ghost danger" id="ghOff">Desconectar este dispositivo</button></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="section-h"><h2>Pasar mis datos a otro dispositivo</h2></div>
+      <p class="note" style="margin:0 0 10px">Lo más fácil es tocar <b>Entrar con Google</b> arriba: tus notas quedan en tu cuenta y se ven iguales en el teléfono y el computador. Si prefieres no iniciar sesión, puedes pasarlas a mano con estos botones.</p>
+      <p class="note" style="margin:0 0 10px">Copia tus datos aquí y pégalos en el otro dispositivo (o al revés). Incluye ramos, % y todas tus notas. <span id="lastEdit"></span></p>
+      <div class="formrow">
+        <button class="btn" id="copyData">Copiar mis datos</button>
+        <span class="note" id="copyMsg" aria-live="polite"></span>
+      </div>
+      <label for="importBox" class="note" style="display:block;margin-top:12px">Pega aquí los datos copiados desde otro dispositivo:</label>
+      <textarea id="importBox" rows="3" style="width:100%;font:inherit;font-size:.8rem;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px;margin-top:6px"></textarea>
+      <div class="formrow" style="margin-top:8px"><button class="btn primary" id="importBtn">Importar (reemplaza lo actual)</button><span class="note" id="importMsg" aria-live="polite"></span></div>
+    </div>
+  </section>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+(function(){
+"use strict";
+const DOC_KEY = "progreso";
+const LS_KEY = "duoc-progreso-companeros-v1";
+const uid = () => Math.random().toString(36).slice(2,9);
+
+function defaultParciales(){
+  return [
+    {id:uid(), nombre:"Parcial 1", peso:35, nota:null},
+    {id:uid(), nombre:"Parcial 2", peso:35, nota:null},
+    {id:uid(), nombre:"Parcial 3", peso:30, nota:null}
+  ];
+}
+function seed(){
+  const M = [{"periodo": "I", "nombre": "Fundamentos de Contabilidad", "tipo": "Obligatorio", "estado": "aprobado", "creditos": 9, "notaFinal": null, "seccion": ""}, {"periodo": "I", "nombre": "Fundamentos de Economía", "tipo": "Obligatorio", "estado": "aprobado", "creditos": 9, "notaFinal": null, "seccion": ""}, {"periodo": "I", "nombre": "Habilidades de Comunicación", "tipo": "Obligatorio", "estado": "aprobado", "creditos": 8, "notaFinal": null, "seccion": ""}, {"periodo": "I", "nombre": "Herramientas Tecnológicas I", "tipo": "Obligatorio", "estado": "aprobado", "creditos": 8, "notaFinal": null, "seccion": ""}, {"periodo": "I", "nombre": "Nivelación Matemática", "tipo": "Obligatorio", "estado": "aprobado", "creditos": 8, "notaFinal": null, "seccion": ""}, {"periodo": "I", "nombre": "Normas y Procedimientos", "tipo": "Obligatorio", "estado": "aprobado", "creditos": 8, "notaFinal": null, "seccion": ""}, {"periodo": "II", "nombre": "Fundamentos de Antropología", "tipo": "Obligatorio", "estado": "inscrito", "creditos": 9, "notaFinal": null, "seccion": ""}, {"periodo": "II", "nombre": "Habilidades Comunicacionales para el Trabajo", "tipo": "Obligatorio", "estado": "inscrito", "creditos": 9, "notaFinal": null, "seccion": ""}, {"periodo": "II", "nombre": "Herramientas de Análisis para la Gestión", "tipo": "Obligatorio", "estado": "inscrito", "creditos": 8, "notaFinal": null, "seccion": ""}, {"periodo": "II", "nombre": "Herramientas Tecnológicas II", "tipo": "Obligatorio", "estado": "inscrito", "creditos": 8, "notaFinal": null, "seccion": ""}, {"periodo": "II", "nombre": "Marketing", "tipo": "Obligatorio", "estado": "inscrito", "creditos": 8, "notaFinal": null, "seccion": ""}, {"periodo": "II", "nombre": "Taller de Administración del Personal", "tipo": "Obligatorio", "estado": "inscrito", "creditos": 8, "notaFinal": null, "seccion": ""}, {"periodo": "III", "nombre": "Gestión de Personas", "tipo": "Obligatorio", "estado": "pendiente", "creditos": 12, "notaFinal": null, "seccion": ""}, {"periodo": "III", "nombre": "Herramientas Tecnológicas III", "tipo": "Obligatorio", "estado": "pendiente", "creditos": 12, "notaFinal": null, "seccion": ""}, {"periodo": "III", "nombre": "Introducción al Emprendimiento", "tipo": "Obligatorio", "estado": "pendiente", "creditos": 12, "notaFinal": null, "seccion": ""}, {"periodo": "III", "nombre": "Práctica Laboral", "tipo": "Obligatorio", "estado": "pendiente", "creditos": 12, "notaFinal": null, "seccion": ""}, {"periodo": "III", "nombre": "Taller de Finanzas Aplicadas", "tipo": "Obligatorio", "estado": "pendiente", "creditos": 12, "notaFinal": null, "seccion": ""}, {"periodo": "III", "nombre": "Formación Complementaria", "tipo": "Optativo", "estado": "pendiente", "creditos": 0, "notaFinal": null, "seccion": ""}, {"periodo": "III", "nombre": "Optativo Competencias Globales", "tipo": "Optativo", "estado": "pendiente", "creditos": 0, "notaFinal": null, "seccion": ""}, {"periodo": "III", "nombre": "Optativo Formación Cristiana", "tipo": "Optativo", "estado": "pendiente", "creditos": 0, "notaFinal": null, "seccion": ""}, {"periodo": "IV", "nombre": "Costos y Presupuestos I", "tipo": "Obligatorio", "estado": "pendiente", "creditos": 11, "notaFinal": null, "seccion": ""}, {"periodo": "IV", "nombre": "Taller Integrado de Negocios", "tipo": "Obligatorio", "estado": "pendiente", "creditos": 11, "notaFinal": null, "seccion": ""}, {"periodo": "IV", "nombre": "Ventas", "tipo": "Obligatorio", "estado": "pendiente", "creditos": 11, "notaFinal": null, "seccion": ""}, {"periodo": "IV", "nombre": "Ética para el Trabajo", "tipo": "Obligatorio", "estado": "pendiente", "creditos": 11, "notaFinal": null, "seccion": ""}, {"periodo": "IV", "nombre": "Formación Complementaria", "tipo": "Optativo", "estado": "pendiente", "creditos": 0, "notaFinal": null, "seccion": ""}, {"periodo": "IV", "nombre": "Optativo Competencias Globales", "tipo": "Optativo", "estado": "pendiente", "creditos": 0, "notaFinal": null, "seccion": ""}, {"periodo": "IV", "nombre": "Optativo Formación Cristiana", "tipo": "Optativo", "estado": "pendiente", "creditos": 0, "notaFinal": null, "seccion": ""}];
+  const ramos = M.map(m => Object.assign({id:uid(), ejemplo:false, wParc:60, wEx:40, notaMin:4.0, examen:null, parciales:defaultParciales()}, m));
+  return {v:2, carrera:"Técnico en Administración", modalidad:"Presencial · Antonio Varas", creditosTotales:218,
+    defWParc:60, defWEx:40, ramos, sel:ramos.find(r=>r.estado==="inscrito").id, tab:"v360"};
+}
+let S = null;
+
+/* ---------- números ---------- */
+const r1 = x => Math.round((x + 1e-9) * 10) / 10;            // redondeo a 1 decimal (0,05 sube)
+const fmt = x => (typeof x==="string") ? x : (x==null || isNaN(x)) ? "–" : r1(x).toFixed(1).replace(".", ",");
+function parseGrade(str){
+  if (str==null) return null;
+  let s = String(str).trim().replace(",", ".");
+  if (s==="") return null;
+  if (!/^\d+(\.\d+)?$/.test(s)) return NaN;
+  let n = parseFloat(s);
+  if (!s.includes(".") && n>=10 && n<=70) n = n/10;            // "55" -> 5,5
+  n = r1(n);
+  if (n < 1 || n > 7) return NaN;
+  return n;
+}
+const parseNum = s => { const n = parseFloat(String(s).replace(",", ".")); return isNaN(n) ? null : n; };
+const tone = n => (n==null || typeof n==="string") ? "" : n < 4 ? "n-bad" : n < 5 ? "n-warn" : "n-ok";
+
+function calcRamo(r){
+  const ps = r.parciales;
+  const totalPeso = ps.reduce((a,p)=>a+(+p.peso||0),0);
+  const conNota = ps.filter(p=>p.nota!=null);
+  const pesoNota = conNota.reduce((a,p)=>a+(+p.peso||0),0);
+  const sumaPond = conNota.reduce((a,p)=>a+(+p.peso||0)*p.nota,0);
+  const parcialActual = pesoNota>0 ? sumaPond/pesoNota : null;
+  const completo = conNota.length===ps.length && ps.length>0;
+  const NP = completo && totalPeso>0 ? r1(sumaPond/totalPeso) : null;
+  const wP = (+r.wParc||0)/100, wE = (+r.wEx||0)/100;
+  const min = r.notaMin || 4.0;
+  let necesita = null, estadoNec = null;
+  const base = NP!=null ? NP : (parcialActual!=null ? r1(parcialActual) : null);
+  if (base!=null && wE>0){
+    const raw = (min - 0.05 + 1e-9 - wP*base)/wE;                 // con redondeo, 3,95 ya es 4,0
+    let need = Math.ceil(raw*10 - 1e-9)/10;
+    if (need <= 1) { need = 1.0; estadoNec = "seguro"; }
+    else if (need > 7) estadoNec = "imposible";
+    else estadoNec = "ok";
+    necesita = need;
+  }
+  // promedio necesario en lo que falta para presentarse con la nota mínima
+  let faltaProm = null;
+  const pesoFalta = totalPeso - pesoNota;
+  if (!completo && pesoFalta>0 && totalPeso>0){
+    faltaProm = (min*totalPeso - sumaPond)/pesoFalta;
+  }
+  const final = NP==null ? null : (r.examen!=null ? r1(wP*NP + wE*r.examen) : (wE===0 ? NP : null));
+  return {totalPeso, parcialActual, completo, NP, necesita, estadoNec, faltaProm, final, nNotas:conNota.length, base};
+}
+
+/* ---------- guardado ---------- */
+let db=null, myDoc=null, saveTimer=null, saving=false, pending=false;
+const saveEl = document.getElementById("saveState");
+function setSave(cls, txt){ saveEl.className = "save " + cls; saveEl.querySelector("span").textContent = txt; }
+/* ---------- sincronización GitHub ---------- */
+const GH = {repo:"chamitojake/mi-progreso-datos", path:"datos.json", key:"duoc-gh-token", sha:null, timer:null, busy:false, again:false, on:false};
+const ghTok = () => { try{ return localStorage.getItem(GH.key)||""; }catch(e){ return ""; } };
+const b64e = t => btoa(unescape(encodeURIComponent(t)));
+const b64d = t => decodeURIComponent(escape(atob(t.replace(/\n/g,""))));
+function ghState(cls, txt){ const el=$("syncState"); if(!el) return; el.className="save "+cls; el.querySelector("span").textContent=txt; }
+async function ghFetch(method, body){
+  const r = await fetch(`https://api.github.com/repos/${GH.repo}/contents/${GH.path}`+(method==="GET"?`?t=${Date.now()}`:""), {method, cache:"no-store",
+    headers:{"Authorization":"Bearer "+ghTok(),"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"}, body: body?JSON.stringify(body):undefined});
+  return r;
+}
+async function ghPull(){
+  const r = await ghFetch("GET");
+  if (r.status===404){ GH.sha=null; return null; }
+  if (r.status===401) throw {code:"auth"};
+  if (r.status===403) throw {code:"perm"};
+  if (!r.ok) throw {code:"net"};
+  const j = await r.json(); GH.sha = j.sha;
+  return JSON.parse(b64d(j.content));
+}
+async function ghPush(){
+  if (GH.busy){ GH.again=true; return; }
+  GH.busy=true; ghState("busy","Subiendo…");
+  try{
+    let r = await ghFetch("PUT", {message:"Actualizar notas", content:b64e(JSON.stringify(S)), sha:GH.sha||undefined});
+    if (r.status===409 || r.status===422){ await ghPull().catch(()=>null); r = await ghFetch("PUT", {message:"Actualizar notas", content:b64e(JSON.stringify(S)), sha:GH.sha||undefined}); }
+    if (!r.ok) throw {code: r.status===401?"auth":r.status===403?"perm":"net"};
+    const j = await r.json(); GH.sha = j.content.sha;
+    ghState("ok","Sincronizado"); $("syncLast").textContent = "Última subida: "+fechaTxt(new Date().toISOString())+".";
+  }catch(e){ ghErr(e); }
+  GH.busy=false; if (GH.again){ GH.again=false; ghPush(); }
+}
+function ghErr(e){
+  const m = {auth:"El código de acceso no es válido o venció. Desconecta y pega uno nuevo.", perm:"El código no tiene permiso sobre mi-progreso-datos (Contents: lectura y escritura).", net:"Sin conexión con GitHub; se reintentará al guardar de nuevo."}[e&&e.code]||"No se pudo sincronizar.";
+  ghState("err", e&&e.code==="net" ? "Sin conexión" : "Error"); const g=$("ghMsg"); if (g) g.textContent=m; $("syncLast").textContent=m;
+}
+async function ghSync(first){
+  if (!ghTok()) return;
+  ghState("busy","Sincronizando…");
+  try{
+    const remote = await ghPull();
+    if (remote && Array.isArray(remote.ramos) && (first || !S.editado || (remote.editado||"") > S.editado)){
+      const tab=S.tab; S = remote; S.tab = tab; try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); }catch(e){} renderAll();
+      ghState("ok","Sincronizado"); $("syncLast").textContent = "Datos bajados de GitHub"+(remote.editado?" ("+fechaTxt(remote.editado)+")":"")+".";
+    } else if (!remote || (S.editado||"") > (remote.editado||"")){ await ghPush(); }
+    else { ghState("ok","Sincronizado"); }
+    GH.on = true; $("localBanner").hidden = true;
+  }catch(e){ ghErr(e); }
+}
+function ghUI(){ const on=!!ghTok(); $("syncOff").hidden=on; $("syncOn").hidden=!on; if(!on) ghState("","Desactivada"); }
+function enableGhSync(){ return;
+  $("syncCard").hidden = false; ghUI();
+  try{ if (ghTok() && navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
+  if (ghTok()) ghSync();
+  document.addEventListener("visibilitychange", ()=>{ if (document.visibilityState==="visible" && ghTok()) ghSync(); });
+}
+function persist(){
+  S.editado = new Date().toISOString();
+  if (typeof fbSchedule==="function") fbSchedule();
+  if (GH.on && ghTok()){ clearTimeout(GH.timer); ghState("busy","Pendiente…"); GH.timer = setTimeout(ghPush, 1500); }
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); }catch(e){}
+  clearTimeout(saveTimer);
+  if (!myDoc){ setSave("ok","Guardado en este navegador"); return; }
+  setSave("busy","Guardando…");
+  saveTimer = setTimeout(flush, 700);
+}
+async function flush(){
+  if (saving){ pending = true; return; }
+  saving = true;
+  try{ await myDoc.set({json: JSON.stringify(S), updatedAt: new Date().toISOString()}); setSave("ok","Guardado en tu cuenta"); }
+  catch(e){ setSave("err","No se pudo guardar en tu cuenta (queda en este navegador)"); }
+  saving = false;
+  if (pending){ pending=false; flush(); }
+}
+function loadLocal(){ try{ const t = localStorage.getItem(LS_KEY); if (t) return JSON.parse(t); }catch(e){} return null; }
+
+/* ---------- render ---------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s??"").replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const selRamo_ = () => S.ramos.find(r=>r.id===S.sel) || S.ramos.find(r=>r.estado==="inscrito") || S.ramos[0];
+
+function estadoChip(e){
+  return ({aprobado:'<span class="chip c-ok">Aprobado</span>', inscrito:'<span class="chip c-warn">Cursando</span>',
+    reprobado:'<span class="chip c-bad">Reprobado</span>', pendiente:'<span class="chip c-mute">No inscrito</span>'})[e] || "";
+}
+function situacion(c){
+  if (c.final!=null) return c.final>=3.95 ? '<span class="chip c-ok">Aprobado</span>' : '<span class="chip c-bad">Reprobado</span>';
+  if (c.NP==null){
+    if (c.nNotas===0) return '<span class="chip c-mute">Sin notas</span>';
+    if (c.faltaProm!=null && c.faltaProm>7) return '<span class="chip c-bad">En riesgo</span>';
+    return '<span class="chip c-mute">En curso</span>';
+  }
+  if (c.estadoNec==="imposible") return '<span class="chip c-bad">No alcanza</span>';
+  if (c.estadoNec==="seguro") return '<span class="chip c-ok">Asegurado</span>';
+  if (c.necesita>=5) return '<span class="chip c-warn">Exigente</span>';
+  return '<span class="chip c-ok">Bien</span>';
+}
+
+const f2 = x => (Math.round(x*100)/100).toFixed(2).replace(".",",");
+const simOpen = new Set(); const simState = {};
+function simCalc(r){
+  const st = simState[r.id] || (simState[r.id] = {fills:{}, ex:null});
+  const c = calcRamo(r);
+  const avg = c.parcialActual!=null ? r1(c.parcialActual) : 4.0;
+  const tot = r.parciales.reduce((a,p)=>a+(+p.peso||0),0) || 1;
+  const sum = r.parciales.reduce((a,p)=>{ const n = p.nota!=null ? p.nota : (st.fills[p.id] ?? avg); return a+(+p.peso||0)*n; },0);
+  const NP = r1(sum/tot);
+  const wP=(+r.wParc||0)/100, wE=(+r.wEx||0)/100;
+  const ex = st.ex ?? (r.examen ?? 4.0);
+  const fin = x => r1(wP*NP + wE*x);
+  return {st, NP, ex, fin, wP, wE, avg, missing:r.parciales.filter(p=>p.nota==null)};
+}
+function simHTML(r){
+  const k = simCalc(r);
+  const miss = k.missing.length ? `<div class="simgrp"><div class="eyebrow">Supón tus notas pendientes</div><div class="simfills">${k.missing.map(p=>
+     `<label for="sf-${p.id}">${esc(p.nombre)} <span class="muted">(${esc(p.peso)}%)</span><input class="grade" id="sf-${p.id}" data-simfill="${p.id}" value="${fmt(k.st.fills[p.id] ?? k.avg)}" inputmode="decimal"></label>`).join("")}</div></div>` : "";
+  const chips = [3,4,5,6,7].map(x=>{ const f=k.fin(x); return `<span class="simchip ${tone(f)}">Examen ${fmt(x)} → <b>${fmt(f)}</b></span>`; }).join("");
+  const f = k.fin(k.ex);
+  return `<div class="sim" data-simfor="${r.id}">
+    ${miss}
+    <div class="simgrp"><div class="eyebrow">Nota del examen transversal (${Math.round(k.wE*100)}%)</div>
+      <div class="simex"><input type="range" min="1" max="7" step="0.1" id="sr-${r.id}" data-simex="range" value="${k.ex}" aria-label="Nota del examen">
+      <input class="grade" id="si-${r.id}" data-simex="num" value="${fmt(k.ex)}" inputmode="decimal" aria-label="Nota del examen"></div></div>
+    <div class="simres">
+      <div><span>Presentación${k.missing.length?" (estimada)":""}</span><b class="num ${tone(k.NP)}">${fmt(k.NP)}</b><small class="num">aporta ${f2(k.NP*k.wP)}</small></div>
+      <div><span>+ Examen × ${Math.round(k.wE*100)}%</span><b class="num">${f2(k.ex*k.wE)}</b><small class="num">${fmt(k.ex)} × ${String(k.wE).replace(".",",")}</small></div>
+      <div class="fin"><span>Nota final</span><b class="num ${tone(f)}">${fmt(f)}</b><small>${f>=(r.notaMin||4)-0.05?"Apruebas":"Reprobarías"}</small></div>
+    </div>
+    <div class="simchips">${chips}</div>
+  </div>`;
+}
+function refreshSim(rid){
+  const r = S.ramos.find(x=>x.id===rid); const box = document.querySelector(`[data-simfor="${rid}"]`); if (!r||!box) return;
+  const k = simCalc(r), f = k.fin(k.ex);
+  const res = box.querySelector(".simres");
+  res.children[0].querySelector("b").textContent = fmt(k.NP); res.children[0].querySelector("b").className = "num "+tone(k.NP);
+  res.children[0].querySelector("small").textContent = "aporta "+f2(k.NP*k.wP);
+  res.children[1].querySelector("b").textContent = f2(k.ex*k.wE);
+  res.children[1].querySelector("small").textContent = fmt(k.ex)+" × "+String(k.wE).replace(".",",");
+  res.children[2].querySelector("b").textContent = fmt(f); res.children[2].querySelector("b").className = "num "+tone(f);
+  res.children[2].querySelector("small").textContent = f>=(r.notaMin||4)-0.05?"Apruebas":"Reprobarías";
+  box.querySelector(".simchips").innerHTML = [3,4,5,6,7].map(x=>{ const ff=k.fin(x); return `<span class="simchip ${tone(ff)}">Examen ${fmt(x)} → <b>${fmt(ff)}</b></span>`; }).join("");
+}
+/* Un ramo "Cursando" con parciales y examen completos cuenta como Aprobado/Reprobado con su nota final */
+function efectivo(r){
+  if (r.estado!=="inscrito") return r;
+  const c = calcRamo(r); if (c.final==null) return r;
+  return Object.assign({}, r, {estado: c.final >= (r.notaMin||4)-0.05 ? "aprobado" : "reprobado", notaFinal: c.final, auto: true});
+}
+function render360(){
+  const R = S.ramos.map(efectivo);
+  const tot = +S.creditosTotales || 218, obl = +(S.creditosOblig ?? 204), opt = +(S.creditosOpt ?? 14);
+  const sumC = (e, f) => R.filter(r=>r.estado===e && (!f || f(r))).reduce((a,r)=>a+(+r.creditos||0),0);
+  const isOpt = r => r.tipo==="Optativo";
+  const cA = sumC("aprobado"), cI = sumC("inscrito");
+  const cAobl = sumC("aprobado", r=>!isOpt(r)), cAopt = sumC("aprobado", isOpt);
+  const pct = x => (Math.round(x*10)/10).toFixed(1).replace(".",",");
+  const pA = cA/tot*100, pI = cI/tot*100;
+  $("hdrTot").textContent = tot; $("hdrObl").textContent = obl; $("hdrOpt").textContent = opt;
+  $("cAp").innerHTML = pct(pA)+"<small>%</small>"; $("cApN").textContent = cA+" créditos";
+  $("cIn").innerHTML = pct(pI)+"<small>%</small>"; $("cInN").textContent = cI+" créditos";
+  $("cPlan").textContent = cAobl+" de "+obl; $("cOpt").textContent = cAopt+" de "+opt;
+  $("dA").textContent = cA+" créditos aprobados"; $("dI").textContent = "+"+cI+" créditos inscritos =";
+  $("dT").textContent = Math.round(pA+pI)+"%";
+  // donut
+  const C = 2*Math.PI*42, segA = Math.min(1,cA/tot)*C, segI = Math.min(1-segA/C,cI/tot)*C;
+  $("donut").innerHTML = `<circle cx="60" cy="60" r="42" fill="none" stroke="#d9dadf" stroke-width="30"/>
+    <circle cx="60" cy="60" r="42" fill="none" stroke="var(--apr)" stroke-width="30" stroke-dasharray="${segA} ${C}" transform="rotate(-90 60 60)"/>
+    <circle cx="60" cy="60" r="42" fill="none" stroke="var(--ins)" stroke-width="30" stroke-dasharray="${segI} ${C}" stroke-dashoffset="${-segA}" transform="rotate(-90 60 60)"/>
+    <circle cx="60" cy="60" r="27" fill="var(--panel)"/>`;
+  const obligR = R.filter(r=>!isOpt(r));
+  const cnt = e => obligR.filter(r=>r.estado===e).length;
+  const nA = cnt("aprobado"), nI = cnt("inscrito"), nT = obligR.length || 1;
+  $("stAprob").textContent = nA; $("stInsc").textContent = nI;
+  $("stRepr").textContent = cnt("reprobado"); $("stPend").textContent = cnt("pendiente");
+  // barra: aprobadas + inscritas sobre total de obligatorias
+  const wFill = (nA+nI)/nT*100, wApr = (nA+nI) ? nA/(nA+nI)*100 : 0;
+  $("pFill").style.width = wFill+"%"; $("pApr").style.width = `calc(${wApr}% - 6px)`;
+  $("pTag").style.left = wFill+"%"; $("pTag").textContent = pct(wFill)+"%";
+  // promedio ponderado por créditos de aprobados
+  const ap = R.filter(r=>r.estado==="aprobado" && typeof r.notaFinal==="number");
+  const wsum = ap.reduce((a,r)=>a+(+r.creditos||1),0);
+  const pAp = ap.length ? ap.reduce((a,r)=>a+r.notaFinal*(+r.creditos||1),0)/wsum : null;
+  $("stPromAprob").textContent = fmt(pAp); $("stPromAprob").className = "num " + tone(pAp!=null?r1(pAp):null);
+  const ins = R.filter(r=>r.estado==="inscrito").map(r=>({r, c:calcRamo(r)}));
+  const nps = ins.map(x=>x.c.NP ?? (x.c.parcialActual!=null?r1(x.c.parcialActual):null)).filter(x=>x!=null);
+  const pP = nps.length ? nps.reduce((a,b)=>a+b,0)/nps.length : null;
+  $("stPromPres").textContent = fmt(pP); $("stPromPres").className = "num " + tone(pP!=null?r1(pP):null);
+
+  $("tbInsc").innerHTML = ins.length ? ins.map(({r,c})=>{
+    const est = c.NP==null && c.parcialActual!=null;
+    const npv = c.NP ?? (c.parcialActual!=null ? r1(c.parcialActual) : null);
+    const np = npv!=null ? fmt(npv)+(est?'<span class="muted" style="font-size:.75rem"> parcial</span>':'') : "–";
+    const wP = (+r.wParc||0)/100;
+    const ap = npv!=null ? `<b>${f2(npv*wP)}</b><span class="muted" style="font-size:.75rem"> / ${f2(7*wP)}</span>` : "–";
+    let nec = "–";
+    if (c.necesita!=null) nec = c.estadoNec==="imposible" ? '<span class="n-bad">más de 7,0</span>' : `<span class="${c.necesita<=4?"n-ok":c.necesita<5.5?"n-warn":"n-bad"}">${fmt(c.necesita)}</span>${est?'<span class="muted" style="font-size:.75rem"> est.</span>':''}`;
+    const open = simOpen.has(r.id);
+    return `<tr class="click" data-open="${r.id}"><td>${esc(r.nombre)}</td>
+      <td class="r num">${c.nNotas}/${r.parciales.length}</td>
+      <td class="r num"><b class="${tone(npv)}">${np}</b></td>
+      <td class="r num">${ap}</td>
+      <td class="r num">${nec}</td><td>${situacion(c)}</td>
+      <td class="r"><button class="btn simbtn" data-sim="${r.id}" aria-expanded="${open}">${open?"Cerrar ▴":"Calcular ▾"}</button></td></tr>
+      <tr class="simrow" data-simrow="${r.id}" ${open?"":"hidden"}><td colspan="7">${open?simHTML(r):""}</td></tr>`;
+  }).join("") : '<tr><td colspan="7" class="muted">No tienes ramos en estado “Cursando”. Cámbialos en la malla, en Plan de notas.</td></tr>';
+
+  const PO=["I","II","III","IV","V","VI"]; const otros = R.filter(r=>r.estado!=="inscrito").sort((a,b)=>(PO.indexOf(a.periodo)-PO.indexOf(b.periodo)));
+  $("tbOtros").innerHTML = otros.map(r=>`<tr><td class="muted">${esc(r.periodo||"")}</td><td>${esc(r.nombre)}${r.tipo==="Optativo"?'<span class="chip c-mute" style="margin-left:6px">optativo</span>':''}${r.ejemplo?'<span class="pill-ex">ejemplo</span>':''}</td>
+    <td class="r num">${esc(r.creditos)}</td><td class="r num"><b class="${tone(r.notaFinal)}">${r.estado==="pendiente"?"":fmt(r.notaFinal)}</b></td><td>${estadoChip(r.estado)}</td></tr>`).join("")
+    || '<tr><td colspan="5" class="muted">Sin ramos.</td></tr>';
+}
+
+function planCard(r){
+  const c = calcRamo(r);
+  return `<article class="pcard" data-rid="${r.id}">
+    <div class="ph"><div><h3>${esc(r.nombre)}</h3><small>${esc(r.seccion||"")}${r.seccion?" · ":""}${esc(r.creditos)} créditos</small></div><div data-k="chip">${situacion(c)}</div></div>
+    <div class="pb">
+      <div class="wrow">
+        <label for="wp-${r.id}">Parciales <input class="pct" id="wp-${r.id}" data-f="wParc" value="${esc(r.wParc)}" inputmode="decimal">%</label>
+        <label for="we-${r.id}">Examen transversal <input class="pct" id="we-${r.id}" data-f="wEx" value="${esc(r.wEx)}" inputmode="decimal">%</label>
+        <label for="nm-${r.id}">Aprueba con <input class="grade" id="nm-${r.id}" data-f="notaMin" value="${fmt(r.notaMin)}" inputmode="decimal" style="width:60px"></label>
+      </div>
+      <div class="ev h"><span>Evaluación</span><span>% del ${esc(r.wParc)}</span><span>Nota</span><span></span></div>
+      ${r.parciales.map(p=>`<div class="ev" data-pid="${p.id}">
+        <input class="name" id="pn-${p.id}" data-f="pnombre" value="${esc(p.nombre)}" aria-label="Nombre de la evaluación">
+        <input class="pct" id="pp-${p.id}" data-f="ppeso" value="${esc(p.peso)}" inputmode="decimal" aria-label="Porcentaje">
+        <input class="grade" id="pg-${p.id}" data-f="pnota" value="${p.nota!=null?fmt(p.nota):""}" placeholder="–" inputmode="decimal" aria-label="Nota">
+        <button class="btn ghost" data-del="${p.id}" aria-label="Quitar evaluación" title="Quitar">✕</button></div>`).join("")}
+      <div><button class="btn ghost" data-add="1" style="padding-left:0">+ Agregar evaluación</button></div>
+      <div class="ev ex"><span>Examen transversal</span><span class="muted num">${esc(r.wEx)}%</span>
+        <input class="grade" id="ex-${r.id}" data-f="examen" value="${r.examen!=null?fmt(r.examen):""}" placeholder="–" inputmode="decimal" aria-label="Nota examen transversal"><span></span></div>
+    </div>
+    <div class="pres">
+      <div><b class="num" data-k="np">–</b><span>Presentación</span></div>
+      <div><b class="num" data-k="nec">–</b><span>Necesitas en examen</span></div>
+      <div><b class="num" data-k="fin">–</b><span>Nota final</span></div>
+    </div>
+    <div class="pmsg" data-k="msg"></div>
+  </article>`;
+}
+function updateCard(card){
+  const r = S.ramos.find(x=>x.id===card.dataset.rid); if (!r) return;
+  const c = calcRamo(r), q = k => card.querySelector(`[data-k="${k}"]`);
+  const npv = c.NP ?? (c.parcialActual!=null ? r1(c.parcialActual) : null);
+  q("np").textContent = fmt(npv); q("np").className = "num " + tone(npv);
+  if (c.necesita==null){ q("nec").textContent="–"; q("nec").className="num"; }
+  else if (c.estadoNec==="imposible"){ q("nec").textContent="+7,0"; q("nec").className="num n-bad"; }
+  else { q("nec").textContent=fmt(c.necesita); q("nec").className="num "+(c.necesita<=4?"n-ok":c.necesita<5.5?"n-warn":"n-bad"); }
+  q("fin").textContent = fmt(c.final); q("fin").className = "num " + tone(c.final);
+  q("chip").innerHTML = situacion(c);
+  const msgs = [];
+  if (Math.abs(c.totalPeso-100)>0.01) msgs.push(`Las evaluaciones suman ${String(r1(c.totalPeso)).replace(".",",")}% (deberían sumar 100).`);
+  if (Math.abs((+r.wParc||0)+(+r.wEx||0)-100)>0.01) msgs.push("Parciales + examen no suman 100%.");
+  if (c.NP==null && c.parcialActual!=null){
+    msgs.push(`Presentación parcial con ${c.nNotas} de ${r.parciales.length} notas; el examen necesario es estimado.`);
+    if (c.faltaProm!=null && c.faltaProm>1 && c.faltaProm<=7) msgs.push(`Para presentarte con ${fmt(r.notaMin)} necesitas promediar ${fmt(Math.ceil(c.faltaProm*10-1e-9)/10)} en lo que falta.`);
+  }
+  if (c.NP!=null && c.estadoNec==="seguro") msgs.push("Apruebas con cualquier nota en el examen.");
+  if (c.NP!=null && c.estadoNec==="imposible") msgs.push(`Ni con 7,0 en el examen llegas a ${fmt(r.notaMin)}.`);
+  if (c.nNotas===0) msgs.push("Ingresa tus notas a medida que te las entreguen.");
+  q("msg").textContent = msgs.join(" ");
+}
+function renderPlan(){
+  const ins = S.ramos.filter(r=>r.estado==="inscrito");
+  $("planList").innerHTML = ins.length ? ins.map(planCard).join("") : '<div class="card muted">No tienes ramos en estado “Cursando”. Cámbialos en la malla de abajo.</div>';
+  for (const card of $("planList").querySelectorAll(".pcard")) updateCard(card);
+  if (S.sel){ const el = $("planList").querySelector(`[data-rid="${S.sel}"]`); if (el && S.scrollTo){ el.scrollIntoView({block:"start"}); S.scrollTo=false; } }
+}
+function renderEdit(){
+  $("cfCarrera").value = S.carrera; $("cfTotal").value = S.creditosTotales;
+  $("cfWP").value = S.defWParc; $("cfWE").value = S.defWEx;
+  $("tbEdit").innerHTML = S.ramos.map(r=>`<tr data-rid="${r.id}">
+    <td><input data-f="nombre" id="rn-${r.id}" value="${esc(r.nombre)}" style="width:100%;min-width:160px" aria-label="Nombre">${r.ejemplo?'<span class="pill-ex">ejemplo</span>':''}</td>
+    <td><select data-f="estado" class="st st-${r.estado}" id="re-${r.id}" aria-label="Estado">${["inscrito","aprobado","reprobado","pendiente"].map(e=>`<option value="${e}" ${e===r.estado?"selected":""}>${({inscrito:"Cursando",aprobado:"Aprobado",reprobado:"Reprobado",pendiente:"No inscrito"})[e]}</option>`).join("")}</select></td>
+    <td class="r"><input data-f="creditos" id="rc-${r.id}" class="pct" value="${esc(r.creditos)}" inputmode="numeric" aria-label="Créditos"></td>
+    <td class="r"><input data-f="notaFinal" id="rf-${r.id}" class="grade" value="${r.notaFinal!=null?fmt(r.notaFinal):""}" placeholder="–" inputmode="decimal" aria-label="Nota final"></td>
+    <td class="r"><button class="btn ghost danger" data-delr="${r.id}" title="Eliminar ramo" aria-label="Eliminar ramo">✕</button></td></tr>`).join("");
+}
+
+function renderAll(){
+  $("hdrCarrera").textContent = S.carrera;
+  $("hdrMod").textContent = (S.modalidad||"Presencial").split("·")[0].trim().toUpperCase();
+  render360(); renderPlan(); renderEdit(); showLastEdit(); showTab(S.tab==="ramos"?"calc":(S.tab||"v360"));
+}
+function showTab(t){
+  S.tab = t;
+  for (const b of document.querySelectorAll(".tabs button")) b.setAttribute("aria-selected", b.dataset.tab===t ? "true":"false");
+  $("v360").hidden = t!=="v360"; $("calc").hidden = t!=="calc"; $("ramos").hidden = t!=="calc";
+}
+
+/* ---------- eventos ---------- */
+document.querySelector(".tabs").addEventListener("click", e=>{
+  const b = e.target.closest("button[data-tab]"); if (!b) return;
+  showTab(b.dataset.tab);
+  if (b.dataset.tab==="v360") render360();
+  if (b.dataset.tab==="calc"){ renderPlan(); renderEdit(); }
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); }catch(e){}
+});
+$("tbInsc").addEventListener("click", e=>{
+  const sb = e.target.closest("[data-sim]");
+  if (sb){ const id = sb.dataset.sim; if (simOpen.has(id)) simOpen.delete(id); else simOpen.add(id); render360(); return; }
+  if (e.target.closest(".simrow")) return;
+  const tr = e.target.closest("tr[data-open]"); if (!tr) return;
+  S.sel = tr.dataset.open; S.scrollTo = true; showTab("calc"); renderPlan(); renderEdit(); persist();
+});
+$("tbInsc").addEventListener("input", e=>{
+  const box = e.target.closest("[data-simfor]"); if (!box) return;
+  const rid = box.dataset.simfor, st = simState[rid] || (simState[rid]={fills:{},ex:null});
+  if (e.target.dataset.simfill){ const v = parseGrade(e.target.value); if (v==null||Number.isNaN(v)){ e.target.classList.add("bad"); return; } e.target.classList.remove("bad"); st.fills[e.target.dataset.simfill]=v; }
+  if (e.target.dataset.simex==="range"){ st.ex = r1(+e.target.value); box.querySelector('[data-simex="num"]').value = fmt(st.ex); }
+  if (e.target.dataset.simex==="num"){ const v = parseGrade(e.target.value); if (v==null||Number.isNaN(v)){ e.target.classList.add("bad"); return; } e.target.classList.remove("bad"); st.ex=v; box.querySelector('[data-simex="range"]').value = v; }
+  refreshSim(rid);
+});
+function gradeInput(el, setter){
+  const v = parseGrade(el.value);
+  if (Number.isNaN(v)){ el.classList.add("bad"); return false; }
+  el.classList.remove("bad"); setter(v); return true;
+}
+const planRamo = el => { const card = el.closest(".pcard"); return card ? [card, S.ramos.find(x=>x.id===card.dataset.rid)] : [null,null]; };
+$("planList").addEventListener("input", e=>{
+  const [card, r] = planRamo(e.target); if (!r) return;
+  const f = e.target.dataset.f, row = e.target.closest("[data-pid]"), p = row ? r.parciales.find(x=>x.id===row.dataset.pid) : null;
+  if (f==="wParc" || f==="wEx"){ const n = parseNum(e.target.value); if (n==null) return;
+    if (f==="wParc"){ r.wParc=n; r.wEx=r1(100-n); card.querySelector('[data-f="wEx"]').value=r.wEx; } else { r.wEx=n; r.wParc=r1(100-n); card.querySelector('[data-f="wParc"]').value=r.wParc; }
+    card.querySelector(".ev.h span:nth-child(2)").textContent = "% del "+r.wParc; card.querySelector(".ev.ex .muted").textContent = r.wEx+"%"; }
+  if (f==="notaMin" && !gradeInput(e.target, v=>{ r.notaMin = v ?? 4.0; })) return;
+  if (f==="pnombre") p.nombre = e.target.value;
+  if (f==="ppeso") p.peso = parseNum(e.target.value) ?? 0;
+  if (f==="pnota" && !gradeInput(e.target, v=>p.nota=v)) return;
+  if (f==="examen" && !gradeInput(e.target, v=>r.examen=v)) return;
+  updateCard(card); persist();
+});
+$("planList").addEventListener("change", e=>{
+  const f = e.target.dataset.f;
+  if (f==="pnota"||f==="examen"||f==="notaMin"){ const v = parseGrade(e.target.value); if (v!=null && !Number.isNaN(v)) e.target.value = fmt(v); }
+});
+$("planList").addEventListener("click", e=>{
+  const [card, r] = planRamo(e.target); if (!r) return;
+  const del = e.target.closest("[data-del]"), add = e.target.closest("[data-add]");
+  if (del){ r.parciales = r.parciales.filter(p=>p.id!==del.dataset.del); }
+  else if (add){ r.parciales.push({id:uid(), nombre:"Evaluación "+(r.parciales.length+1), peso:0, nota:null}); }
+  else return;
+  card.outerHTML = planCard(r); updateCard($("planList").querySelector(`[data-rid="${r.id}"]`)); persist();
+});
+$("applyAll").addEventListener("click", e=>{
+  const b = e.currentTarget;
+  if (b.dataset.confirm!=="1"){ b.dataset.confirm="1"; b.textContent="¿Seguro? Reemplaza los % (no borra notas)"; setTimeout(()=>{ if(b.isConnected){ b.dataset.confirm=""; b.textContent="Aplicar 60/40 y 35/35/30 a todos"; } },4000); return; }
+  b.dataset.confirm=""; b.textContent="Aplicar 60/40 y 35/35/30 a todos";
+  for (const r of S.ramos.filter(x=>x.estado==="inscrito")){
+    r.wParc=60; r.wEx=40; const w=[35,35,30];
+    while (r.parciales.length<3) r.parciales.push({id:uid(), nombre:"Parcial "+(r.parciales.length+1), peso:0, nota:null});
+    r.parciales.forEach((p,i)=>p.peso = i<3 ? w[i] : 0);
+  }
+  renderPlan(); persist();
+});
+$("cfCarrera").addEventListener("input", e=>{ S.carrera = e.target.value; $("hdrCarrera").textContent = S.carrera; persist(); });
+$("cfTotal").addEventListener("input", e=>{ const n=parseNum(e.target.value); if(n) { S.creditosTotales=n; persist(); } });
+$("cfWP").addEventListener("input", e=>{ const n=parseNum(e.target.value); if(n!=null){ S.defWParc=n; S.defWEx=r1(100-n); $("cfWE").value=S.defWEx; persist(); } });
+$("cfWE").addEventListener("input", e=>{ const n=parseNum(e.target.value); if(n!=null){ S.defWEx=n; S.defWParc=r1(100-n); $("cfWP").value=S.defWParc; persist(); } });
+
+$("tbEdit").addEventListener("input", e=>{
+  const tr = e.target.closest("tr[data-rid]"); if (!tr) return;
+  const r = S.ramos.find(x=>x.id===tr.dataset.rid); const f = e.target.dataset.f;
+  if (f==="nombre"){ r.nombre = e.target.value; r.ejemplo = false; }
+  if (f==="creditos") r.creditos = parseNum(e.target.value) ?? 0;
+  if (f==="notaFinal"){ if (/^\s*a\s*$/i.test(e.target.value)){ r.notaFinal="A"; e.target.classList.remove("bad"); } else if (!gradeInput(e.target, v=>r.notaFinal=v)) return; }
+  persist();
+});
+$("tbEdit").addEventListener("change", e=>{
+  const tr = e.target.closest("tr[data-rid]"); if (!tr) return;
+  const r = S.ramos.find(x=>x.id===tr.dataset.rid);
+  if (e.target.dataset.f==="estado"){ r.estado = e.target.value; e.target.className = "st st-"+r.estado; renderPlan(); persist(); }
+});
+$("tbEdit").addEventListener("click", e=>{
+  const b = e.target.closest("[data-delr]"); if (!b) return;
+  const tr = b.closest("tr");
+  if (b.dataset.confirm!=="1"){ b.dataset.confirm="1"; b.textContent="¿Eliminar?"; setTimeout(()=>{ if(b.isConnected){ b.dataset.confirm=""; b.textContent="✕"; } },3000); return; }
+  S.ramos = S.ramos.filter(r=>r.id!==b.dataset.delr); renderEdit(); persist();
+});
+function fechaTxt(iso){ try{ return new Date(iso).toLocaleString("es-CL",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}); }catch(e){ return iso; } }
+function showLastEdit(){ const el=$("lastEdit"); if (el) el.textContent = S.editado ? "Última modificación aquí: "+fechaTxt(S.editado)+"." : ""; }
+$("goSync").addEventListener("click", ()=>{ showTab("calc"); renderPlan(); renderEdit(); $("syncCard").scrollIntoView({block:"start"}); $("ghToken").focus(); });
+$("ghForm").addEventListener("submit", async ev=>{
+  ev.preventDefault();
+  const t = $("ghToken").value.trim(); if (!t){ $("ghMsg").textContent="Pega tu código de acceso primero."; return; }
+  try{ localStorage.setItem(GH.key, t); }catch(e){ $("ghMsg").textContent="Este navegador no permite guardar el código."; return; }
+  $("ghToken").value=""; $("ghMsg").textContent="Conectando…";
+  await ghSync(true); if (GH.on){ $("ghMsg").textContent=""; ghUI(); try{ navigator.storage && navigator.storage.persist && navigator.storage.persist(); }catch(e){} } else { try{ localStorage.removeItem(GH.key); }catch(e){} ghUI(); }
+});
+$("ghPull").addEventListener("click", ()=>ghSync());
+$("ghCopy").addEventListener("click", async ()=>{
+  const t = ghTok(); if (!t) return;
+  try{ await navigator.clipboard.writeText(t); $("syncLast").textContent = "Código copiado. Pégalo en el otro dispositivo en “Activar sincronización”."; }
+  catch(e){ $("syncLast").textContent = "No se pudo copiar automáticamente."; }
+});
+$("ghOff").addEventListener("click", ()=>{ try{ localStorage.removeItem(GH.key); }catch(e){} GH.on=false; ghUI(); $("localBanner").hidden=false; });
+$("copyData").addEventListener("click", ()=>{
+  const txt = JSON.stringify(S);
+  const done = ok => { $("copyMsg").textContent = ok ? "Copiado. Ahora pégalo en el otro dispositivo." : "No se pudo copiar automáticamente: selecciona el texto del cuadro y cópialo."; };
+  try{ navigator.clipboard.writeText(txt).then(()=>done(true), ()=>{ $("importBox").value = txt; $("importBox").select(); done(false); }); }
+  catch(e){ $("importBox").value = txt; $("importBox").select(); done(false); }
+});
+$("importBtn").addEventListener("click", ()=>{
+  try{
+    const d = JSON.parse($("importBox").value.trim());
+    if (!d || !Array.isArray(d.ramos)) throw 0;
+    const b = $("importBtn"), fd = d.editado ? fechaTxt(d.editado) : "fecha desconocida";
+    if (b.dataset.confirm!=="1" && S.editado && d.editado && d.editado < S.editado){
+      b.dataset.confirm="1"; b.textContent="Importar igual";
+      $("importMsg").textContent = `Ojo: esos datos (${fd}) son más antiguos que los de aquí (${fechaTxt(S.editado)}). Toca “Importar igual” para reemplazar.`;
+      setTimeout(()=>{ b.dataset.confirm=""; b.textContent="Importar (reemplaza lo actual)"; },8000); return;
+    }
+    b.dataset.confirm=""; b.textContent="Importar (reemplaza lo actual)";
+    const keep = d.editado;
+    S = d; S.v = Math.max(2, S.v||2); renderAll(); persist(); if (keep) S.editado = keep; $("importBox").value = "";
+    $("importMsg").textContent = `Datos importados (modificados por última vez: ${fd}).`; showLastEdit();
+  }catch(e){ $("importMsg").textContent = "Esos datos no son válidos. Usa “Copiar mis datos” en el otro dispositivo y pega el texto completo."; }
+});
+$("addRamo").addEventListener("click", ()=>{
+  const r = {id:uid(), nombre:"Nuevo ramo", estado:"inscrito", creditos:8, notaFinal:null, ejemplo:false,
+    wParc:S.defWParc, wEx:S.defWEx, notaMin:4.0, examen:null, parciales:defaultParciales()};
+  S.ramos.push(r); renderEdit(); persist();
+  const inp = document.getElementById("rn-"+r.id); if (inp){ inp.focus(); inp.select(); }
+});
+
+/* ---------- arranque ---------- */
+S = loadLocal(); if (!S || !(S.v>=2)) S = seed();
+renderAll();
+setSave("busy","Conectando…");
+
+(async function(){
+  try{
+    if (!window.claude || !window.claude.use){ setSave("ok","Guardado en este navegador"); return; }
+    const [dbNs, user] = await Promise.all([claude.use("db"), claude.use("user")]);
+    const id = user ? await user.id() : null;
+    if (!dbNs || !id){ setSave("ok","Guardado en este navegador"); return; }
+    db = dbNs;
+    const ref = db.collection("data/users/"+id).doc(DOC_KEY);
+    const timer = setTimeout(()=>setSave("err","Sin respuesta del servidor; guardando en este navegador"), 10000);
+    const snap = await ref.get();
+    clearTimeout(timer);
+    myDoc = ref;
+    if (snap.exists){
+      const d = snap.data();
+      let remote = null; try{ remote = JSON.parse(d.json); }catch(e){}
+      if (remote && Array.isArray(remote.ramos)){
+        // Nunca se reemplazan datos guardados: se usan siempre, y se respaldan al abrir.
+        try{ await db.collection("data/users/"+id).doc("respaldo-auto").set({json: d.json, updatedAt: d.updatedAt || null, savedAt: new Date().toISOString()}); }catch(e){}
+        const tab=S.tab; S = remote; S.v = Math.max(2, S.v||0); S.tab = tab; renderAll();
+      }
+      setSave("ok","Guardado en tu cuenta");
+    } else {
+      await flush();
+    }
+  }catch(e){ setSave("ok","Guardado en este navegador"); }
+})();
+const FB_CONFIG = {"apiKey":"AIzaSyAGFJ8Bqsd5hk7EczeESYkgr6GPgCI_I7U","authDomain":"mi-progreso-duoc.firebaseapp.com","projectId":"mi-progreso-duoc","storageBucket":"mi-progreso-duoc.firebasestorage.app","messagingSenderId":"194487235930","appId":"1:194487235930:web:61e3178a96ca0e96892f63"};
+const FB = {on:false, doc:null, timer:null, unsub:null};
+function fbApply(r){ const tab=S.tab; S=r; S.tab=tab; try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); }catch(e){} renderAll(); setSave("ok","Sincronizado"); }
+function fbPush(){
+  if (!FB.doc) return;
+  setSave("busy","Guardando…");
+  FB.doc.set({json: JSON.stringify(S), editado: S.editado||"", actualizado: firebase.firestore.FieldValue.serverTimestamp()})
+    .then(()=>setSave("ok","Guardado en tu cuenta")).catch(()=>setSave("err","Sin conexión, se guardó en este dispositivo"));
+}
+function fbSchedule(){ if (!FB.on) return; clearTimeout(FB.timer); FB.timer = setTimeout(fbPush, 800); }
+function fbInit(){
+  if (!FB_CONFIG || !window.firebase) return;
+  $("fbTop").hidden = false;
+  firebase.initializeApp(FB_CONFIG);
+  const auth = firebase.auth(), db = firebase.firestore();
+  const prov = () => { const p = new firebase.auth.GoogleAuthProvider(); p.setCustomParameters({prompt:"select_account"}); return p; };
+  $("fbGoogle").addEventListener("click", async ()=>{
+    $("fbMsg").textContent = "";
+    try{ await auth.signInWithPopup(prov()); }
+    catch(e){
+      if (e.code==="auth/popup-blocked" || e.code==="auth/operation-not-supported-in-this-environment"){ try{ await auth.signInWithRedirect(prov()); }catch(e2){ $("fbMsg").textContent = "No se pudo iniciar sesión ("+e2.code+")."; } }
+      else if (e.code!=="auth/popup-closed-by-user" && e.code!=="auth/cancelled-popup-request") $("fbMsg").textContent = "No se pudo iniciar sesión ("+e.code+").";
+    }
+  });
+  $("fbOutBtn").addEventListener("click", ()=>auth.signOut());
+  auth.onAuthStateChanged(async u=>{
+    if (FB.unsub){ FB.unsub(); FB.unsub = null; }
+    FB.on = false; FB.doc = null;
+    $("fbTop").hidden = !!u; $("fbCard").hidden = !u;
+    if (!u){ setSave("ok","Guardado en este navegador"); return; }
+    $("fbWho").textContent = u.email || u.displayName || "tu cuenta";
+    FB.doc = db.collection("usuarios").doc(u.uid);
+    setSave("busy","Sincronizando…");
+    try{
+      const snap = await FB.doc.get();
+      const remote = snap.exists ? JSON.parse(snap.data().json) : null;
+      FB.on = true;
+      if (remote && Array.isArray(remote.ramos) && (remote.editado||"") > (S.editado||"")) fbApply(remote);
+      else if (!remote || (S.editado||"") > (remote.editado||"")) fbPush();
+      else setSave("ok","Sincronizado");
+      FB.unsub = FB.doc.onSnapshot(sn=>{
+        if (!sn.exists || sn.metadata.hasPendingWrites) return;
+        try{ const r = JSON.parse(sn.data().json); if (Array.isArray(r.ramos) && (r.editado||"") > (S.editado||"")) fbApply(r); }catch(e){}
+      });
+    }catch(e){ setSave("err","No se pudo sincronizar"); $("fbMsg").textContent = "No se pudo leer tu cuenta ("+(e.code||e.message)+")."; }
+  });
+}
+fbInit();
+})();
+</script>
+
+<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}</script>
+</body></html>
