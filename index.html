@@ -996,5 +996,12 @@ fbInit();
 })();
 </script>
 
-<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}</script>
+<script>if("serviceWorker" in navigator){
+  let recargado=false;
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(recargado) return; recargado=true; location.reload(); });
+  window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(reg=>{
+    reg.update();
+    document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") reg.update(); });
+  }).catch(()=>{}));
+}</script>
 </body></html>
