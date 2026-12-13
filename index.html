@@ -502,6 +502,7 @@ function enableGhSync(){ return;
   document.addEventListener("visibilitychange", ()=>{ if (document.visibilityState==="visible" && ghTok()) ghSync(); });
 }
 function persist(){
+  if (autoCierre()){ renderEdit(); render360(); }
   S.editado = new Date().toISOString();
   if (typeof fbSchedule==="function") fbSchedule();
   if (GH.on && ghTok()){ clearTimeout(GH.timer); ghState("busy","Pendiente…"); GH.timer = setTimeout(ghPush, 1500); }
@@ -589,6 +590,19 @@ function refreshSim(rid){
   box.querySelector(".simchips").innerHTML = [3,4,5,6,7].map(x=>{ const ff=k.fin(x); return `<span class="simchip ${tone(ff)}">Examen ${fmt(x)} → <b>${fmt(ff)}</b></span>`; }).join("");
 }
 /* Un ramo "Cursando" con parciales y examen completos cuenta como Aprobado/Reprobado con su nota final */
+/* Cursando con parciales + examen completos → Aprobado/Reprobado con su nota final (y vuelve a Cursando si se borra una nota) */
+function autoCierre(){
+  let cambio = false;
+  for (const r of S.ramos){
+    if (r.estado!=="inscrito" && !r.auto) continue;
+    const c = calcRamo(r);
+    if (c.final!=null){
+      const est = c.final >= (r.notaMin||4)-0.05 ? "aprobado" : "reprobado";
+      if (r.estado!==est || r.notaFinal!==c.final || !r.auto){ r.estado = est; r.notaFinal = c.final; r.auto = true; cambio = true; }
+    } else if (r.auto){ r.estado = "inscrito"; r.notaFinal = null; r.auto = false; cambio = true; }
+  }
+  return cambio;
+}
 function efectivo(r){
   if (r.estado!=="inscrito") return r;
   const c = calcRamo(r); if (c.final==null) return r;
@@ -709,7 +723,7 @@ function updateCard(card){
   q("msg").textContent = msgs.join(" ");
 }
 function renderPlan(){
-  const ins = S.ramos.filter(r=>r.estado==="inscrito");
+  const ins = S.ramos.filter(r=>r.estado==="inscrito" || r.auto);
   $("planList").innerHTML = ins.length ? ins.map(planCard).join("") : '<div class="card muted">No tienes ramos en estado “Cursando”. Cámbialos en la malla de abajo.</div>';
   for (const card of $("planList").querySelectorAll(".pcard")) updateCard(card);
   if (S.sel){ const el = $("planList").querySelector(`[data-rid="${S.sel}"]`); if (el && S.scrollTo){ el.scrollIntoView({block:"start"}); S.scrollTo=false; } }
@@ -726,6 +740,7 @@ function renderEdit(){
 }
 
 function renderAll(){
+  autoCierre();
   $("hdrCarrera").textContent = S.carrera;
   $("hdrMod").textContent = (S.modalidad||"Presencial").split("·")[0].trim().toUpperCase();
   render360(); renderPlan(); renderEdit(); showLastEdit(); showTab(S.tab==="ramos"?"calc":(S.tab||"v360"));
@@ -817,7 +832,7 @@ $("tbEdit").addEventListener("input", e=>{
 $("tbEdit").addEventListener("change", e=>{
   const tr = e.target.closest("tr[data-rid]"); if (!tr) return;
   const r = S.ramos.find(x=>x.id===tr.dataset.rid);
-  if (e.target.dataset.f==="estado"){ r.estado = e.target.value; e.target.className = "st st-"+r.estado; renderPlan(); persist(); }
+  if (e.target.dataset.f==="estado"){ r.estado = e.target.value; r.auto = false; e.target.className = "st st-"+r.estado; renderPlan(); persist(); }
 });
 $("tbEdit").addEventListener("click", e=>{
   const b = e.target.closest("[data-delr]"); if (!b) return;
