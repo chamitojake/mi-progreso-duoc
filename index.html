@@ -301,13 +301,6 @@ tr.click.simrow:hover td{background:var(--panel)}
         <tbody id="tbSem"></tbody>
       </table></div>
     </div>
-    <div class="card">
-      <div class="section-h"><h2>Historial y pendientes</h2></div>
-      <div class="tablewrap"><table>
-        <thead><tr><th>Periodo</th><th>Ramo</th><th class="r">Créditos</th><th class="r">Nota final</th><th>Estado</th></tr></thead>
-        <tbody id="tbOtros"></tbody>
-      </table></div>
-    </div>
   </section>
 
   <!-- PLAN DE NOTAS -->
@@ -686,10 +679,6 @@ function render360(){
     const txt = prom!=null ? `<b class="${tone(prom)}">${fmt(prom)}</b>` : `<span class="muted">${enCurso?"En curso":"–"}</span>`;
     return `<tr><td style="white-space:nowrap">Semestre ${esc(pe)}</td><td class="r num">${txt}</td><td class="r num">${con.length} de ${rs.length}</td></tr>`;
   }).join("") || '<tr><td colspan="3" class="muted">Sin ramos.</td></tr>';
-  const otros = R.filter(r=>r.estado!=="inscrito").sort((a,b)=>(PO.indexOf(a.periodo)-PO.indexOf(b.periodo)));
-  $("tbOtros").innerHTML = otros.map(r=>`<tr><td class="muted">${esc(r.periodo||"")}</td><td>${esc(r.nombre)}${r.tipo==="Optativo"?'<span class="chip c-mute" style="margin-left:6px">optativo</span>':''}${r.ejemplo?'<span class="pill-ex">ejemplo</span>':''}</td>
-    <td class="r num">${esc(r.creditos)}</td><td class="r num"><b class="${tone(r.notaFinal)}">${r.estado==="pendiente"?"":fmt(r.notaFinal)}</b></td><td>${estadoChip(r.estado)}</td></tr>`).join("")
-    || '<tr><td colspan="5" class="muted">Sin ramos.</td></tr>';
 }
 
 function planCard(r){
@@ -754,7 +743,7 @@ function renderEdit(){
   const PO=["I","II","III","IV","V","VI"];
   const grupos = [...PO.filter(pe=>S.ramos.some(r=>r.periodo===pe)), ...(S.ramos.some(r=>!PO.includes(r.periodo))?[""]:[])];
   const fila = r=>`<tr data-rid="${r.id}">
-    <td><input data-f="nombre" id="rn-${r.id}" value="${esc(r.nombre)}" style="width:100%;min-width:160px" aria-label="Nombre">${r.ejemplo?'<span class="pill-ex">ejemplo</span>':''}${!PO.includes(r.periodo)?`<select data-f="periodo" id="rp-${r.id}" aria-label="Semestre" style="margin-top:6px;width:100%"><option value="">Elige semestre…</option>${PO.map(pe=>`<option value="${pe}">Semestre ${pe}</option>`).join("")}</select>`:''}</td>
+    <td><input data-f="nombre" id="rn-${r.id}" value="${esc(r.nombre)}" style="width:100%;min-width:160px" aria-label="Nombre">${r.tipo==="Optativo"?'<span class="chip c-mute" style="margin-top:4px;display:inline-block">optativo</span>':''}${r.ejemplo?'<span class="pill-ex">ejemplo</span>':''}${!PO.includes(r.periodo)?`<select data-f="periodo" id="rp-${r.id}" aria-label="Semestre" style="margin-top:6px;width:100%"><option value="">Elige semestre…</option>${PO.map(pe=>`<option value="${pe}">Semestre ${pe}</option>`).join("")}</select>`:''}</td>
     <td><select data-f="estado" class="st st-${r.estado}" id="re-${r.id}" aria-label="Estado">${["inscrito","aprobado","reprobado","pendiente"].map(e=>`<option value="${e}" ${e===r.estado?"selected":""}>${({inscrito:"Cursando",aprobado:"Aprobado",reprobado:"Reprobado",pendiente:"No inscrito"})[e]}</option>`).join("")}</select></td>
     <td class="r"><input data-f="creditos" id="rc-${r.id}" class="pct" value="${esc(r.creditos)}" inputmode="numeric" aria-label="Créditos"></td>
     <td class="r"><input data-f="notaFinal" id="rf-${r.id}" class="grade" value="${r.notaFinal!=null?fmt(r.notaFinal):""}" placeholder="–" inputmode="decimal" aria-label="Nota final"></td>
