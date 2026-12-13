@@ -293,6 +293,13 @@ tr.click.simrow:hover td{background:var(--panel)}
       </table></div>
     </div>
     <div class="card">
+      <div class="section-h"><h2>Promedio por semestre</h2></div>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Semestre</th><th class="r">Promedio</th><th class="r">Ramos con nota</th></tr></thead>
+        <tbody id="tbSem"></tbody>
+      </table></div>
+    </div>
+    <div class="card">
       <div class="section-h"><h2>Historial y pendientes</h2></div>
       <div class="tablewrap"><table>
         <thead><tr><th>Periodo</th><th>Ramo</th><th class="r">Créditos</th><th class="r">Nota final</th><th>Estado</th></tr></thead>
@@ -666,7 +673,18 @@ function render360(){
       <tr class="simrow" data-simrow="${r.id}" ${open?"":"hidden"}><td colspan="7">${open?simHTML(r):""}</td></tr>`;
   }).join("") : '<tr><td colspan="7" class="muted">No tienes ramos en estado “Cursando”. Cámbialos en la malla, en Plan de notas.</td></tr>';
 
-  const PO=["I","II","III","IV","V","VI"]; const otros = R.filter(r=>r.estado!=="inscrito").sort((a,b)=>(PO.indexOf(a.periodo)-PO.indexOf(b.periodo)));
+  const PO=["I","II","III","IV","V","VI"];
+  const per = [...new Set(R.map(r=>r.periodo||"").filter(Boolean))].sort((a,b)=>PO.indexOf(a)-PO.indexOf(b));
+  $("tbSem").innerHTML = per.map(pe=>{
+    const rs = R.filter(r=>r.periodo===pe && r.tipo!=="Optativo");
+    const con = rs.filter(r=>(r.estado==="aprobado"||r.estado==="reprobado") && typeof r.notaFinal==="number");
+    const w = con.reduce((a,r)=>a+(+r.creditos||1),0);
+    const prom = con.length ? r1(con.reduce((a,r)=>a+r.notaFinal*(+r.creditos||1),0)/w) : null;
+    const enCurso = rs.some(r=>r.estado==="inscrito");
+    const txt = prom!=null ? `<b class="${tone(prom)}">${fmt(prom)}</b>` : `<span class="muted">${enCurso?"En curso":"–"}</span>`;
+    return `<tr><td style="white-space:nowrap">Semestre ${esc(pe)}</td><td class="r num">${txt}</td><td class="r num">${con.length} de ${rs.length}</td></tr>`;
+  }).join("") || '<tr><td colspan="3" class="muted">Sin ramos.</td></tr>';
+  const otros = R.filter(r=>r.estado!=="inscrito").sort((a,b)=>(PO.indexOf(a.periodo)-PO.indexOf(b.periodo)));
   $("tbOtros").innerHTML = otros.map(r=>`<tr><td class="muted">${esc(r.periodo||"")}</td><td>${esc(r.nombre)}${r.tipo==="Optativo"?'<span class="chip c-mute" style="margin-left:6px">optativo</span>':''}${r.ejemplo?'<span class="pill-ex">ejemplo</span>':''}</td>
     <td class="r num">${esc(r.creditos)}</td><td class="r num"><b class="${tone(r.notaFinal)}">${r.estado==="pendiente"?"":fmt(r.notaFinal)}</b></td><td>${estadoChip(r.estado)}</td></tr>`).join("")
     || '<tr><td colspan="5" class="muted">Sin ramos.</td></tr>';
