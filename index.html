@@ -420,7 +420,7 @@ const formatGrade = num => {
 };
 const formatGradePrecise = num => {
   if (num === null || num === undefined || isNaN(num)) return '-';
-  return Number(num).toFixed(2);
+  return Number(num).toFixed(1);
 };
 const getGradeSemantic = grade => {
   if (grade >= 5.5) {
@@ -1027,7 +1027,7 @@ function DashboardView({
     className: "text-[10px] text-indigo-300/80 font-medium"
   }, "Tendencia"), /*#__PURE__*/React.createElement("div", {
     className: `font-mono-tabular text-xl font-bold mt-1 ${metrics.deltaTrend >= 0 ? 'text-emerald-400' : 'text-rose-400'}`
-  }, metrics.deltaTrend >= 0 ? '+' : '', metrics.deltaTrend.toFixed(2)), /*#__PURE__*/React.createElement("div", {
+  }, metrics.deltaTrend >= 0 ? '+' : '', metrics.deltaTrend.toFixed(1)), /*#__PURE__*/React.createElement("div", {
     className: "mt-1.5 flex items-center gap-1 text-[10px] text-slate-400"
   }, metrics.deltaTrend >= 0 ? /*#__PURE__*/React.createElement(TrendingUp, {
     className: "w-3 h-3 text-emerald-400"
@@ -1191,7 +1191,7 @@ function TrajectoryChart({
     textAnchor: "middle",
     className: "font-mono-tabular text-[10px] font-bold",
     fill: p.isCurrent ? '#FBBF24' : '#E2E8F0'
-  }, p.gpa.toFixed(2)), /*#__PURE__*/React.createElement("text", {
+  }, p.gpa.toFixed(1)), /*#__PURE__*/React.createElement("text", {
     x: p.x,
     y: height - 2,
     textAnchor: "middle",
@@ -1281,6 +1281,10 @@ function CurriculumView({
       return c.status === filter;
     });
     if (semCourses.length === 0) return null;
+    const semAll = courses.filter(c => c.semester === sem && c.sct > 0);
+    const semNum = semAll.filter(c => typeof c.finalGrade === 'number');
+    const semDone = sem > 0 && semNum.length > 0 && semAll.every(c => (c.status === 'approved' || c.status === 'failed') && (typeof c.finalGrade === 'number' || c.gradeText));
+    const semAvgVal = semDone ? semNum.reduce((a, c) => a + c.finalGrade * c.sct, 0) / semNum.reduce((a, c) => a + c.sct, 0) : null;
     return /*#__PURE__*/React.createElement("div", {
       key: sem,
       className: "space-y-2"
@@ -1292,7 +1296,9 @@ function CurriculumView({
       className: "font-mono-tabular text-xs font-bold text-slate-300"
     }, sem === 0 ? 'SIN SEMESTRE' : `SEMESTRE ${ROMAN[sem]}`), sem === D.CUR_SEM_N && /*#__PURE__*/React.createElement("span", {
       className: "px-2 py-0.5 rounded-md text-[9px] font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/30"
-    }, "Actual")), /*#__PURE__*/React.createElement("span", {
+    }, "Actual"), semAvgVal != null && /*#__PURE__*/React.createElement("span", {
+      className: `px-2 py-0.5 rounded-md font-mono-tabular text-[10px] font-bold border ${semAvgVal >= 4 ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' : 'bg-rose-500/15 text-rose-300 border-rose-500/30'}`
+    }, formatGrade(semAvgVal))), /*#__PURE__*/React.createElement("span", {
       className: "font-mono-tabular text-[11px] text-slate-500"
     }, semCourses.reduce((a, b) => a + b.sct, 0), " CR")), /*#__PURE__*/React.createElement("div", {
       className: "grid grid-cols-1 gap-2"
@@ -1629,7 +1635,7 @@ function GradeLabView({
     }
     return {
       badge: 'REPROBANDO RAMO',
-      desc: `Faltan ${(4.0 - courseFinalGrade).toFixed(2)} décimas para el 4.0`,
+      desc: `Faltan ${(4.0 - courseFinalGrade).toFixed(1)} décimas para el 4.0`,
       color: 'text-rose-400 bg-rose-500/15 border-rose-500/30'
     };
   }, [courseFinalGrade, activeCourse]);
@@ -1678,7 +1684,7 @@ function GradeLabView({
     className: "text-[10px] uppercase tracking-wider text-slate-300"
   }, "Nota Final"), /*#__PURE__*/React.createElement("div", {
     className: `font-mono-tabular text-4xl font-extrabold tracking-tight ${semantic.color}`
-  }, courseFinalGrade.toFixed(2)))), /*#__PURE__*/React.createElement("div", {
+  }, courseFinalGrade.toFixed(1)))), /*#__PURE__*/React.createElement("div", {
     className: "mt-4 pt-3 border-t border-white/10 flex items-center justify-between gap-2"
   }, /*#__PURE__*/React.createElement("span", {
     className: `px-2.5 py-1 rounded-lg text-[10px] font-bold border ${academicOutcome.color}`
@@ -1738,7 +1744,7 @@ function GradeLabView({
       className: "font-mono-tabular text-slate-200"
     }, evalItem.weight, "%"), " de la nota \u2022", ' '), "Aporte: ", /*#__PURE__*/React.createElement("strong", {
       className: "font-mono-tabular text-slate-200"
-    }, "+", contribution.toFixed(2), " pts"))), /*#__PURE__*/React.createElement("div", {
+    }, "+", contribution.toFixed(1), " pts"))), /*#__PURE__*/React.createElement("div", {
       className: `font-mono-tabular text-2xl font-bold ${gradeColor}`
     }, evalItem.grade.toFixed(1))), /*#__PURE__*/React.createElement("div", {
       className: "pt-1"
@@ -1875,7 +1881,7 @@ function HorizonView({
       className: "text-[11px] font-bold"
     }, sc.label), /*#__PURE__*/React.createElement("div", {
       className: "font-mono-tabular text-xs mt-1 opacity-90"
-    }, sc.futureAvg.toFixed(2)));
+    }, sc.futureAvg.toFixed(1)));
   })), /*#__PURE__*/React.createElement("div", {
     className: "p-4 rounded-2xl bg-[#0C0E16] border border-white/10 flex items-center justify-between"
   }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
@@ -1886,7 +1892,7 @@ function HorizonView({
     className: "text-right"
   }, /*#__PURE__*/React.createElement("div", {
     className: "font-mono-tabular text-3xl font-extrabold text-indigo-400"
-  }, projectedGraduationGpa.toFixed(2)), /*#__PURE__*/React.createElement("div", {
+  }, projectedGraduationGpa.toFixed(1)), /*#__PURE__*/React.createElement("div", {
     className: "text-[10px] text-emerald-400 font-medium"
   }, projectedGraduationGpa >= 6.0 ? 'Sobre tu meta' : 'Bajo tu meta')))), /*#__PURE__*/React.createElement("section", {
     className: "rounded-3xl bg-gradient-to-b from-indigo-500/[0.08] to-white/[0.02] border border-indigo-500/30 p-5 backdrop-blur-xl space-y-4 shadow-[0_0_30px_rgba(99,102,241,0.12)]"
@@ -1908,7 +1914,7 @@ function HorizonView({
     className: "text-xs text-slate-300"
   }, "Quiero egresar con promedio:"), /*#__PURE__*/React.createElement("span", {
     className: "font-mono-tabular text-2xl font-extrabold text-indigo-300"
-  }, targetGpa.toFixed(2))), /*#__PURE__*/React.createElement("input", {
+  }, targetGpa.toFixed(1))), /*#__PURE__*/React.createElement("input", {
     type: "range",
     min: "5.0",
     max: "7.0",
@@ -1931,7 +1937,7 @@ function HorizonView({
     className: "text-xs text-slate-300"
   }, "Debes promediar en los ", /*#__PURE__*/React.createElement("strong", null, futureSctAfterSem4, " cr\xE9ditos"), " restantes:"), /*#__PURE__*/React.createElement("span", {
     className: `font-mono-tabular text-2xl font-extrabold ${feasibility.color}`
-  }, requiredFutureGpa > 7.0 ? '> 7.00' : Math.max(4.0, requiredFutureGpa).toFixed(2))), /*#__PURE__*/React.createElement("div", {
+  }, requiredFutureGpa > 7.0 ? '> 7.0' : Math.max(4.0, requiredFutureGpa).toFixed(1))), /*#__PURE__*/React.createElement("div", {
     className: "flex items-center justify-between text-[11px] pt-1 border-t border-white/10"
   }, /*#__PURE__*/React.createElement("span", {
     className: `font-semibold ${feasibility.color}`
